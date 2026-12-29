@@ -9,7 +9,7 @@ from astropy.io import fits
 from astropy.table import Table
 import regions
 from regions import Regions
-from cmd_plot import Plotter
+from smart_plotters.cmd_plot import Plotter
 from dust_extinction.averages import RRP89_MWGC, CT06_MWGC, F11_MWGC
 from dust_extinction.parameter_averages import CCM89
 
@@ -26,7 +26,7 @@ class Isochrone(Plotter):
         self.mass_sel = table['star_mass'] >= mass_min
         self.sel = np.logical_and(self.age_sel, self.mass_sel)
         if phase is not None:
-            self.sel = np.logical_and(self.sel, table['phase'] <= phase)
+            self.sel = np.logical_and(self.sel, table['phase'] == phase)
 
         self.table = table[self.sel]
         
@@ -68,6 +68,26 @@ class Isochrone(Plotter):
         ax.set_xlabel('F187N - F405N')
         ax.set_ylabel('F187N')
         return ax
+
+    def plot_CMD(self, band1='F187N', band2='F405N', band3='F187N', ax=None, **kwargs):
+        if ax is None:
+            ax = plt.gca()
+        color = self.color(band1, band2)
+        im = ax.scatter(color, self.band(band3), **kwargs)
+        ax.set_xlabel(f'{band1.upper()} - {band2.upper()}')
+        ax.set_ylabel(band3.upper())
+        ax.invert_yaxis()
+        return ax, im
+
+    def plot_CCD(self, band1='F187N', band2='F405N', band3='F182M', band4='F212N', ax=None, **kwargs):
+        if ax is None:
+            ax = plt.gca()
+        color1 = self.color(band1, band2)
+        color2 = self.color(band3, band4)
+        im = ax.scatter(color1, color2, **kwargs)
+        ax.set_xlabel(f'{band1.upper()} - {band2.upper()}')
+        ax.set_ylabel(f'{band3.upper()} - {band4.upper()}')
+        return ax, im
 
     def plot_ext_CMD(self, band1='F187N', band2='F405N', band3='F187N', 
                      wavelengths=[1.87*u.micron, 4.50*u.micron, 1.87*u.micron], ax=None, **kwargs):
